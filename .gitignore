@@ -1,0 +1,11 @@
+/build/
+/assets/index.html
+*.p12
+*.jks
+*.keystore
+*.key
+*.pem
+.env*
+__pycache__/
+local.properties
+.idea/
