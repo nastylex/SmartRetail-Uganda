@@ -1,4 +1,10 @@
-# Smart Retail Uganda · Android pilot 1.0
+# Smart Retail Uganda
+
+[Open Smart Retail online](https://smartretail-uganda.vercel.app/) · [Online setup and operations](online/README.md)
+
+The online app lives in `online/`. Sign in from a phone or desktop. On Android, choose Install app or Add to Home screen from the browser menu. This is separate from the original offline APK below.
+
+## Original offline Android pilot 1.0
 
 [Download the Android pilot](https://github.com/nastylex/SmartRetail-Uganda/raw/refs/heads/main/downloads/SmartRetail-Uganda.apk) · [SHA-256 checksum](SHA256SUMS)
 
