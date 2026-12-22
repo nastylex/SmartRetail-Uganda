@@ -61,10 +61,11 @@ export default async function api(req,res){
    if(!offer&&(call.from===s.role||call.status!=='ringing'||call.expires<now))fail('Call is no longer available.')
    if(typeof b.sdp!=='string'||!b.sdp.startsWith('v=0')||b.sdp.length>30000)fail('Invalid voice offer.')
    call[b.action]=b.sdp
-   if(!offer){call.status='answered';call.expires=now+90000}
+   if(!offer){call.status='answered';call.expires=now+3600000}
   }
   await write(cp,call,c?.etag)
-  if(offer)await notify(w,s.role==='Manager'?'On-Site':'Manager',{type:'call',body:'Incoming voice call from '+s.role})
+  if(offer)await notify(w,s.role==='Manager'?'On-Site':'Manager',{type:'call',id:call.id,expires:call.expires,body:'Incoming voice call from '+s.role})
+  if(b.action==='end')await notify(w,s.role==='Manager'?'On-Site':'Manager',{type:'call-end',id:call.id,body:'Call ended'})
   return res.json({call})
  }
  if(b.etag!==etag)fail('Another device saved changes. Refresh before trying again.',409)

@@ -9,7 +9,7 @@ export function subscription(v){
 export async function notify(w,role,message){
  const subscriptions=(w.devices||[]).filter(d=>d.role===role)
  return Promise.allSettled(subscriptions.map(d=>push.sendNotification(d.sub,JSON.stringify(message),{
- TTL:message.type==='call'?75:7200,timeout:4000,
+ TTL:message.type==='call'?75:message.type==='call-end'?90:7200,urgency:message.type.startsWith('call')?'high':'normal',timeout:4000,
  vapidDetails:{subject:'https://smartretail-uganda.vercel.app',publicKey:process.env.PUSH_PUBLIC,privateKey:process.env.PUSH_PRIVATE}
  })))
 }
