@@ -99,16 +99,4 @@ if('serviceWorker' in navigator){
  else if(db&&!modal.open)sync()
  })
 }
-channel?.addEventListener('message',e=>{if(e.data==='account')location.reload();else if(!modal.open)sync()})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db){if(!modal.open)sync();checkCall()}})
-let lastAlert=''
-setInterval(()=>{
- if(!db||document.hidden)return
- if(!modal.open)sync()
- if(!calling)checkCall()
- const hour=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Kampala',hour:'2-digit',hourCycle:'h23'})
- if(role==='Manager'&&db.remind&&hour>=19&&hour<=22&&!db.days.some(d=>d.date===day())&&lastAlert!==day()+hour){
- lastAlert=day()+hour;toast('You have missed today’s sale.')
- }
-},45000)
-sync()
+if(db)checkCall()

@@ -1,12 +1,19 @@
-let owner=false,role='',tag='',pushKey='',busy=false,revision=0,mode='login',assigned='Manager',channel=window.BroadcastChannel?new BroadcastChannel('retail'):null
+let owner=false,role='',tag='',pushKey='',busy=false,revision=0,mode='login',assigned='Manager',channel=null
+// Some privacy settings block cross-tab messaging.
+try{if(window.BroadcastChannel)channel=new BroadcastChannel('retail')}catch{}
 const app=$('app')
 const api=async(op,body={})=>{
- let r
- try{r=await fetch('/api/retail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,op}),cache:'no-store',signal:AbortSignal.timeout(30000)})}
+ const started=revision,controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),30000)
+ let r,v
+ try{
+  r=await fetch('/api/retail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,op}),cache:'no-store',signal:controller.signal})
+  v=await r.json()
+ }
  catch{throw Error('Connection interrupted. Refresh to check your records before trying again.')}
- let v=await r.json().catch(()=>({error:'Server unavailable. Please try again.'}))
+ finally{clearTimeout(timeout)}
  if(!r.ok){
-  if(r.status===401&&db)login()
+  if(r.status===401&&db&&started===revision)login()
   let error=Error(v.error||'Could not complete this request.');error.status=r.status;throw error
  }
  return v
@@ -33,11 +40,15 @@ async function sync(force=false){
    const recent=db?.events?.[0]?.id
    const initial=!db
    setData(v)
-   if(initial)checkCall()
+   if(initial)window.checkCall?.()
    if(!initial&&role==='Manager'&&v.db.events.length&&v.db.events[0].id!==recent)toast(v.db.events[0].description||'Sales updated · '+money(v.db.events[0].amount))
   }
   if(force)toast('Records refreshed')
- }catch(e){if(!db){login();if(e.status!==401)message(e)}else if(force)message(e)}
+ }catch(e){
+  if(now!==revision||busy)return
+  if(!db&&e.status!==401)message(Error('Could not reconnect. Check your connection and try signing in.'))
+  else if(force)message(e)
+ }
 }
 async function commit(op,body,msg,after){
  return guard(async()=>{
@@ -81,13 +92,13 @@ function signIn(){guard(async()=>{
  const password=$('pass').value
  if(mode==='register'&&password!==$('again').value)throw Error('Passwords do not match.')
  const v=await api(mode,{email:$('email').value.trim(),password,name:$('business')?.value.trim(),role:mode==='register'?'Manager':assigned})
- setData(v);checkCall();channel?.postMessage('account')
+ setData(v);window.checkCall?.();channel?.postMessage('account')
 })}
 function signOut(){guard(async()=>{
- if(calling)await endCall();await api('logout');login();channel?.postMessage('account')
+ if(typeof calling!=='undefined'&&calling)await endCall();await api('logout');login();channel?.postMessage('account')
  if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager?.getSubscription();await sub?.unsubscribe()}
 })}
-function toolbar(){return `<div class="between tools"><div class="row tightrow"><span class="tag">${esc(role)}</span>${owner?`<button class="sub" onclick="switchRole()">Switch view</button>`:''}</div><div class="row"><button aria-label="Refresh records" onclick="sync(true)">${I('refresh',17)}</button><button class="pill" onclick="startCall()">${I('phone',16)} Call ${role==='Manager'?'On-Site':'manager'}</button></div></div>`}
+function toolbar(){return `<div class="between tools"><div class="row tightrow"><span class="tag">${esc(role)}</span>${owner?`<button class="sub" onclick="switchRole()">Switch view</button>`:''}</div><div class="row"><button aria-label="Refresh records" onclick="sync(true)">${I('refresh',17)}</button><button class="pill" onclick="voiceAction('startCall')">${I('phone',16)} Call ${role==='Manager'?'On-Site':'manager'}</button></div></div>`}
 function switchRole(){page=0;commit('role',{role:role==='Manager'?'On-Site':'Manager'},'View changed')}
 function settings(){
  sheet('Business settings',`<div class="stack"><div class="between">${brand(db.name,role)}<button class="pill" onclick="signOut()">Sign out</button></div>
@@ -96,7 +107,7 @@ function settings(){
  <label class="checkrow"><input type="checkbox" id="remind" ${db.remind?'checked':''}>Remind me if today’s sales are missing</label>
  <p>Daily push around 7 pm in Uganda. While open, the app also checks hourly through 10 pm.</p>
  <button class="primary">Save changes</button></form>`:''}
- <button class="secondary" onclick="enablePush()">${I('bell-ring')} Enable alerts on this device</button>
+ <button class="secondary" onclick="voiceAction('enablePush')">${I('bell-ring')} Enable alerts on this device</button>
  <p>Notifications follow your selected role when enabled. On mobile, install this site on your home screen for the best experience.</p>
  ${role==='Manager'?`<button class="secondary" onclick="staffAccess()">${I('badge-check')} On-Site access</button><button class="secondary" onclick="changePassword()">${I('lock-keyhole')} Change password</button><button class="secondary" onclick="exportData()">Export records (CSV)</button>`:''}
  ${err}</div>`)
@@ -110,7 +121,7 @@ function exportData(){
  let rows=db.days.map(d=>{const r={...d,...totals([d])};return fields.map(f=>r[f]).join(',')})
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[fields.join(','),...rows].join('\n')],{type:'text/csv'}));a.download='smart-retail-'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
-function openAlerts(){sheet('Notifications',`<div class="stack">${alerts().map(t=>`<div class="info">${t}</div>`).join('')}<button class="secondary" onclick="enablePush()">${I('bell-ring')} Enable device notifications</button>${err}<h3>Recent activity</h3>${events()}</div>`)}
+function openAlerts(){sheet('Notifications',`<div class="stack">${alerts().map(t=>`<div class="info">${t}</div>`).join('')}<button class="secondary" onclick="voiceAction('enablePush')">${I('bell-ring')} Enable device notifications</button>${err}<h3>Recent activity</h3>${events()}</div>`)}
 function events(){return db.events.map(e=>`<div class="tile"><div class="thumb">${I('receipt-text')}</div><div class="grow"><b>${esc(e.kind)}</b><small>${esc(e.role)} · ${new Date(e.at).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'medium',timeStyle:'short'})}</small></div><b>${e.description?esc(e.description):money(e.amount)}</b></div>`).join('')||'<p>No sales recorded yet.</p>'}
 async function readImage(el){
  if(!el.files.length)return
@@ -157,3 +168,30 @@ function correctMixed(date){
  const r=db.days.find(d=>d.date===date),lines=r.lines.map((l,i)=>({...l,qty:amount('u'+i)})).filter(l=>l.qty)
  commit('day',{row:{...r,lines,expenses:amount('mixExp'),credit:amount('mixDue'),cost:0,revenue:0,fees:0}},'Correction saved')
 }
+
+function voiceAction(name){
+ if(typeof window[name]==='function')return window[name]()
+ toast('Calls and alerts could not load. Refresh to try again.')
+}
+
+// Render before waiting for the network or optional calling features.
+if(typeof totals!=='function'||typeof modal.showModal!=='function'){
+ app.querySelector('h2').textContent='Smart Retail could not finish loading.'
+ throw Error('Missing ledger or browser dialog support.')
+}
+login()
+app.addEventListener('input',()=>{if(!db)revision++})
+sync()
+
+channel?.addEventListener('message',e=>{if(e.data==='account')location.reload();else if(db&&!modal.open)sync()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db){if(!modal.open)sync();window.checkCall?.()}})
+let lastAlert=''
+setInterval(()=>{
+ if(!db||document.hidden)return
+ if(!modal.open)sync()
+ window.checkCall?.()
+ const hour=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Kampala',hour:'2-digit',hourCycle:'h23'})
+ if(role==='Manager'&&db.remind&&hour>=19&&hour<=22&&!db.days.some(d=>d.date===day())&&lastAlert!==day()+hour){
+ lastAlert=day()+hour;toast('You have missed today’s sale.')
+ }
+},45000)
