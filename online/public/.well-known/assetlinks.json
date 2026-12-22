@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ug.smartretail.online",
+      "sha256_cert_fingerprints": [
+        "62:A5:0A:5D:05:79:C1:05:8A:5F:DE:67:49:CE:82:7B:EA:98:B8:3B:1E:EC:C0:FB:18:49:7F:45:FF:8A:9A:99"
+      ]
+    }
+  }
+]

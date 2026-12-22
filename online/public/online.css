@@ -7,3 +7,5 @@
 @media(max-width:840px){.poster{display:none}.auth{display:block}.authleft{max-width:520px;gap:32px;padding:32px 24px}.authleft .brand .logo{background:var(--violet)}.formbox .stack{gap:14px}.formbox h1{font-size:34px}.foot{justify-content:center}.tools .pill{padding:8px}.tools .row{gap:7px}}
 @media(max-width:380px){.tools .sub,.tools .pill{font-size:11px}.tools .row{gap:4px}.tools .pill{padding:7px}.tools .tag{font-size:10px}.authleft{gap:20px;padding:22px 18px}}
 input[type=password]::placeholder{letter-spacing:0}input[type=password]{letter-spacing:1px}.tile>b{max-width:49%;font-size:13px}dialog .tile>b{font-weight:700}.auth .switch button{min-height:41px}
+
+.foot{flex-wrap:wrap}.apkLink{color:var(--violet);font-size:12px;font-weight:800;margin-left:auto;text-decoration:none}.apkLink:hover{text-decoration:underline}@media(display-mode:standalone),(display-mode:fullscreen){.apkLink{display:none}}

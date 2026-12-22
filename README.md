@@ -2,6 +2,8 @@
 
 [Open Smart Retail online](https://smartretail-uganda.vercel.app/) · [Online setup and operations](online/README.md)
 
+[Download Smart Retail Online for Android](https://smartretail-uganda.vercel.app/SmartRetail-Online.apk)
+
 The online app lives in `online/`. Sign in from a phone or desktop. On Android, choose Install app or Add to Home screen from the browser menu. This is separate from the original offline APK below.
 
 ## Original offline Android pilot 1.0

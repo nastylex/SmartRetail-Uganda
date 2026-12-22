@@ -2,7 +2,7 @@
 
 [Open the live workspace](https://smartretail-uganda.vercel.app/)
 
-Install from the browser's Add to Home Screen or Install menu to run in a separate window. A network connection is required. This version uses the website on both phone and desktop. The original Android pilot is independent, with no automatic transfer of its local data.
+[Install Smart Retail Online for Android](https://smartretail-uganda.vercel.app/SmartRetail-Online.apk) or install from the browser's Add to Home Screen or Install menu to run in a separate window. A network connection is required. This version uses the website on both phone and desktop. The original Android pilot is independent, with no automatic transfer of its local data.
 
 ## Using one account
 

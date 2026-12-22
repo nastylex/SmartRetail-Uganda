@@ -64,7 +64,7 @@ function login(which='login'){
  const setup=mode==='register',staff=mode==='staff'
  app.innerHTML=`<div class="auth"><section class="authleft">${brand('Smart Retail','Uganda')}<div class="formbox">
  <h1>${staff?'Join your shop':setup?'Create your business':'Welcome back'}</h1>
- <p>${staff?'Use the access code from your manager.':setup?'Set up an online account for your business.':'Sign in to manage your shop.'}</p>
+ <p>${staff?'Use the access code from your manager.':setup?'Set up an online account for your business.':'Use the same account on your phone and computer.'}</p>
  <form class="stack section" onsubmit="event.preventDefault();signIn()">
  ${setup?field('business','Business name','','text','placeholder="Sunrise Bakery" required maxlength="50"'):''}
  ${field('email',staff?'Business email':'Email address','','email','placeholder="you@example.com" required autocomplete="username" maxlength="180"')}
@@ -74,7 +74,7 @@ function login(which='login'){
  ${setup?'<p>Keep your password safe. This pilot has no email recovery. Business records and photos are stored online.</p>':''}
  ${err}<button class="primary full">${setup?'Create business':staff?'Open On-Site':'Sign in'} ${I('arrow-right',18)}</button></form>
  <div class="authlinks">${mode==='login'?`<p>New to Smart Retail? <button onclick="login('register')">Create a business</button></p><button class="stafflink" onclick="login('staff')">${I('badge-check',17)} Use a staff access code</button>`:`<button onclick="login()">${I('arrow-left',16)} Back to sign in</button>`}</div>
- </div><small class="foot">${I('lock-keyhole',14)} Online workspace · Uganda shillings</small></section>${authGraph()}</div>`
+ </div><small class="foot">${I('lock-keyhole',14)} Online workspace · UGX <a class="apkLink" href="/SmartRetail-Online.apk" download>Download Android app</a></small></section>${authGraph()}</div>`
 }
 function reveal(btn){let p=$('pass');p.type=p.type==='password'?'text':'password';btn.innerHTML=I(p.type==='password'?'eye':'eye-off',18)}
 function signIn(){guard(async()=>{

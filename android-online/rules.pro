@@ -1,0 +1,3 @@
+-keep class ug.smartretail.online.Launch { *; }
+-dontwarn **
+-dontobfuscate
